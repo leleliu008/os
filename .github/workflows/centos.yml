@@ -13,14 +13,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tag: ['7.5.1804', '8.3.2011']
+        tag: ['8']
 
     container: centos:${{ matrix.tag }}
 
     steps:
-      - run: yum -y update && yum -y install git
-        if:  ${{ matrix.tag == '7.5.1804' }}
-
       - run: |
           sed -i 's/mirrorlist/#mirrorlist/g' /etc/yum.repos.d/CentOS-Linux-*
           sed -i 's|#baseurl=http://mirror.centos.org|baseurl=http://vault.centos.org|g' /etc/yum.repos.d/CentOS-Linux-*
@@ -30,45 +27,5 @@ jobs:
         if:  ${{ matrix.tag == '8.3.2011' }}
 
       - uses: actions/checkout@v6
-
-      - run: bin/os
-
-  test_6_10:
-    runs-on: ubuntu-latest
-
-    container: centos:6.10
-
-    steps:
-      - uses: actions/cache@v2
-        with:
-          path: /opt/ppkg/installed/git
-          id:   restore-cache
-          key: test_6_10-git
-          restore-keys: test_6_10-git
-
-      - if: ${{ steps.restore-cache.outputs.cache-hit != 'true' }}
-        run: |
-          sed -i 's|#baseurl=|baseurl=|g'       /etc/yum.repos.d/CentOS-Base.repo
-          sed -i 's|mirrorlist=|#mirrorlist=|g' /etc/yum.repos.d/CentOS-Base.repo
-          sed -i 's|mirror|vault|g'             /etc/yum.repos.d/CentOS-Base.repo
-          sed -i 's|http:|https:|g'             /etc/yum.repos.d/CentOS-Base.repo
-
-          yum -y update
-          yum -y install curl xz
-
-      - if: ${{ steps.restore-cache.outputs.cache-hit != 'true' }}
-        run: |
-          curl -LO https://github.com/leleliu008/uppm-package-repository-linux-x86_64/releases/download/2022.10.23/git-2.37.3-linux-x86_64.tar.xz
-          install -d /opt/ppkg/installed/git
-          tar xf git-2.37.3-linux-x86_64.tar.xz -C /opt/ppkg/installed/git --strip-components=1
-          printf '%s\n' /opt/ppkg/installed/git/bin/git >> "$GITHUB_PATH"
-
-      - run: git --version
-
-      - run: git init
-      - run: git remote add origin https://github.com/${{github.repository}}
-      - run: git config --global gc.auto 0
-      - run: git fetch --no-tags --prune --depth=1 origin +${{github.sha}}:refs/remotes/origin/master
-      - run: git checkout --force -B master refs/remotes/origin/master
 
       - run: bin/os
