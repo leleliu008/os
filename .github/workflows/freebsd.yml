@@ -8,24 +8,19 @@ on:
 
 jobs:
   test:
-    runs-on: macos-12
+    runs-on: ubuntu-latest
 
     strategy:
       fail-fast: false
       matrix:
-        version: [13, 12]
-    
+        freebsd-version: ['15.1', '15.0', '14.5', '14.4', '14.3', '14.2', '14.1', '14.0', '13.5', '13.4', '13.3', '13.2']
+
     steps:
       - uses: actions/checkout@v6
 
-      - uses: actions/cache@v6
+      - uses: cross-platform-actions/action@master
         with:
-          path: ~/.vagrant.d/boxes
-          key: vagrant-generic-freebsd-${{ matrix.version }}
-          restore-keys: vagrant-generic-freebsd-${{ matrix.version }}
-
-      - uses: leleliu008/github-actions-vagrant@v1
-        with:
-          mem: 2048
-          box: generic/freebsd${{ matrix.version }}
-          run: run bin/os
+          operating_system: freebsd
+          version: ${{ matrix.freebsd-version }}
+          shell: bash
+          run: bin/os
