@@ -16,5 +16,6 @@ jobs:
       - run: pacman -Syy --noconfirm
       - run: pacman -S   --noconfirm git
 
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v6
+
       - run: bin/os
